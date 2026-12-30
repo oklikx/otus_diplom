@@ -1,0 +1,26 @@
+{
+  "chrome": {
+    "default": "128.0",
+    "versions": {
+      "128.0": {
+        "image": [
+          "/usr/bin/chromedriver"
+        ],
+        "path": "/"
+      }
+    }
+  },
+  "firefox": {
+    "default": "125.0",
+    "versions": {
+      "125.0": {
+        "image": [
+          "/usr/bin/geckodriver",
+          "--binary",
+          "/usr/lib/firefox/firefox"
+        ],
+        "path": "/"
+      }
+    }
+  }
+}

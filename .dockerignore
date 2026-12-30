@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!pytest.ini
+!src/
+!src/**
+**/__pycache__/
+**/*.pyc
+!config/
+!config/drivers.json
+!config/jenkins/
+!config/jenkins/init.groovy

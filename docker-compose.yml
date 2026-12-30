@@ -1,0 +1,63 @@
+name: otus-diplom
+services:
+  selenoid:
+    build:
+      context: .
+      dockerfile: config/Dockerfile.selenoid
+    shm_size: 2gb
+    init: true
+    ports:
+      - "127.0.0.1:4444:4444"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/4444"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  selenoid-ui:
+    image: aerokube/selenoid-ui:1.10.11
+    command: ["--selenoid-uri", "http://selenoid:4444"]
+    depends_on:
+      selenoid:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  tests:
+    profiles: ["tests"]
+    build: .
+    depends_on:
+      selenoid:
+        condition: service_healthy
+    volumes:
+      - ./allure-results:/app/allure-results
+    command:
+      - -n
+      - "${THREADS:-1}"
+      - --headless
+      - --executor=selenoid
+      - --selenoid-url=http://selenoid:4444/wd/hub
+      - --browser=${BROWSER:-chrome}
+      - --alluredir=allure-results/${RUN_ID:-compose}
+      - ${TEST_PATH:-src/tests}
+
+  jenkins:
+    profiles: ["ci"]
+    build:
+      context: .
+      dockerfile: config/jenkins/Dockerfile
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      selenoid:
+        condition: service_healthy
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./src:/project/src:ro
+      - ./pytest.ini:/project/pytest.ini:ro
+      - ./Jenkinsfile:/project/Jenkinsfile:ro
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false -Djava.awt.headless=true"
+
+volumes:
+  jenkins_home:

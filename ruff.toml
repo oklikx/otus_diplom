@@ -1,0 +1,7 @@
+line-length = 79
+target-version = "py314"
+
+[lint]
+select = ["E", "F", "W", "I", "D"]
+
+ignore = ["D203", "D213", "D401"]
