@@ -1,0 +1,11 @@
+FROM aerokube/selenoid:1.10.11 AS hub
+FROM selenoid/firefox:125.0 AS firefox
+FROM selenoid/chrome:128.0
+COPY --from=hub /usr/bin/selenoid /usr/bin/selenoid
+COPY --from=firefox /usr/lib/firefox/ /usr/lib/firefox/
+COPY --from=firefox /usr/bin/geckodriver /usr/bin/geckodriver
+COPY config/drivers.json /etc/selenoid/drivers.json
+ENV MOZ_HEADLESS=1
+USER selenium
+ENTRYPOINT ["/usr/bin/selenoid"]
+CMD ["-disable-docker", "-conf", "/etc/selenoid/drivers.json", "-limit", "2", "-timeout", "3m"]

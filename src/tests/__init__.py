@@ -1,0 +1,1 @@
+"""Проверки Automation Exercise."""
